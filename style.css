@@ -1291,14 +1291,14 @@
         }
 
         /* ==========================================
-           CONCLUSION BUTTON & OVERLAY
+           CONCLUSION BUTTON & OVERLAY (Port từ mac-lenin-project)
         ========================================== */
 
-        /* Conclusion Button - Semi-transparent, Bottom-Left */
+        /* Conclusion Button - Semi-transparent, Below Camera */
         #conclusion-btn {
             position: fixed;
-            bottom: 30px;
-            left: 30px;
+            top: 150px;
+            right: 20px;
             z-index: 500;
             padding: 12px 24px;
             font-size: 16px;
@@ -1384,14 +1384,4 @@
 
         #conclusion-close-btn:hover {
             background: rgba(255, 215, 0, 0.6);
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
-
-            to {
-                opacity: 1;
-            }
         }

@@ -1237,7 +1237,8 @@ const GESTURE_CONTEXT = {
     WELCOME: 'welcome',
     CAROUSEL: 'carousel',
     DETAIL: 'detail',
-    TIMELINE: 'timeline'
+    TIMELINE: 'timeline',
+    CONCLUSION: 'conclusion'  // ← Port từ mac-lenin-project
 };
 
 let currentGestureContext = null;
@@ -1426,7 +1427,7 @@ function startMouseMode() {
     updateCarouselScale();
     enableMouseControls();
     init3D();
-    
+
     // Stop MediaPipe if it was running (safe check)
     if (typeof stopMediaPipe === 'function') {
         stopMediaPipe();
@@ -1598,6 +1599,9 @@ function selectCard(cardId) {
     // Hiện nút back
     document.getElementById('global-back-btn').style.display = 'block';
 
+    // ⭐ Hiện nút Kết luận (port từ mac-lenin-project)
+    showConclusionButton();
+
     // Cập nhật title từ dữ liệu cards
     const card = timelineData.cards.find(c => c.id === cardId);
     if (card) {
@@ -1655,6 +1659,9 @@ function exitTimelineView() {
     // Back button remains visible (for Carousel -> Welcome)
     document.getElementById('global-back-btn').style.display = 'block';
     currentGestureContext = GESTURE_CONTEXT.CAROUSEL;
+
+    // ⭐ Ẩn nút Kết luận (port từ mac-lenin-project)
+    hideConclusionButton();
 
     // ⭐ Reset gesture state when switching context (fixes lag on return)
     if (controlMode === 'gesture' && typeof restartMediaPipe === 'function') {
@@ -1756,10 +1763,10 @@ document.addEventListener('mousedown', (e) => {
         const now = Date.now();
         selectedNode = hoveredNode;
         showNodeInfo(selectedNode);
-        
+
         const status = document.getElementById('status');
         if (status) status.textContent = `Đã chọn: ${selectedNode.label || selectedNode.title}`;
-        
+
         // ⭐ FIX: Double-click nhanh (< 400ms) hoặc click lần 2 vào cùng node → mở detail
         if (now - lastClickTime < 400) {
             const nodeMesh = nodeMeshes.find(m => m.userData.id === selectedNode.id);
@@ -1855,5 +1862,54 @@ document.addEventListener('DOMContentLoaded', () => {
         initCarouselControls();
     }, 100);
 });
+
+// ==========================================
+// CONCLUSION BUTTON & OVERLAY (Port từ mac-lenin-project)
+// ==========================================
+
+// Mở overlay kết luận
+function openConclusionOverlay() {
+    const overlay = document.getElementById('conclusion-overlay');
+    const contentDiv = document.getElementById('conclusion-content');
+
+    // Lấy nội dung kết luận từ card hiện tại
+    if (currentActiveCard !== null) {
+        const card = timelineData.cards.find(c => c.id === currentActiveCard);
+        if (card && card.conclusion) {
+            contentDiv.innerHTML = card.conclusion;
+        } else {
+            contentDiv.innerHTML = '<p><em>Chưa có nội dung kết luận cho giai đoạn này.</em></p>';
+        }
+    }
+
+    overlay.classList.add('show');
+    currentGestureContext = GESTURE_CONTEXT.CONCLUSION;
+    console.log('📝 Opened conclusion overlay');
+}
+
+// Đóng overlay kết luận
+function closeConclusionOverlay() {
+    const overlay = document.getElementById('conclusion-overlay');
+    overlay.classList.remove('show');
+
+    // Reset gesture context về Timeline
+    if (currentGestureContext === GESTURE_CONTEXT.CONCLUSION) {
+        currentGestureContext = GESTURE_CONTEXT.TIMELINE;
+    }
+
+    console.log('📝 Closed conclusion overlay');
+}
+
+// Hiển thị nút Kết luận khi vào timeline
+function showConclusionButton() {
+    const btn = document.getElementById('conclusion-btn');
+    if (btn) btn.style.display = 'block';
+}
+
+// Ẩn nút Kết luận khi thoát timeline
+function hideConclusionButton() {
+    const btn = document.getElementById('conclusion-btn');
+    if (btn) btn.style.display = 'none';
+}
 
 // --- END OF SCRIPT.JS ---
